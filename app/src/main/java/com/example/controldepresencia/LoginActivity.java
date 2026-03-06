@@ -1,19 +1,25 @@
 package com.example.controldepresencia;
 
-
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+
+import com.example.controldepresencia.models.FcmTokenRequest;
 import com.example.controldepresencia.models.LoginResponse;
 import com.example.controldepresencia.models.LoginRequest;
 import com.example.controldepresencia.network.ApiClient;
 import com.example.controldepresencia.network.ApiService;
 import com.example.controldepresencia.utils.SessionManager;
+import com.google.firebase.messaging.FirebaseMessaging;
+
+import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -26,12 +32,19 @@ public class LoginActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        sessionManager = new SessionManager(this);
+
+        if (sessionManager.getToken() != null) {
+            irAPantallaPrincipal();
+            return;
+        }
+
         setContentView(R.layout.activity_login);
 
         etNif = findViewById(R.id.etNif);
         etPassword = findViewById(R.id.etPassword);
         Button btnLogin = findViewById(R.id.btnLogin);
-        sessionManager = new SessionManager(this);
 
         btnLogin.setOnClickListener(v -> {
             String nif = etNif.getText().toString().trim();
@@ -42,6 +55,11 @@ public class LoginActivity extends AppCompatActivity {
             } else {
                 Toast.makeText(this, "Completa todos los campos", Toast.LENGTH_SHORT).show();
             }
+        });
+        TextView tvOlvidaste = findViewById(R.id.tvOlvidastePassword);
+        tvOlvidaste.setOnClickListener(v -> {
+            Intent intent = new Intent(LoginActivity.this, RecuperarPasswordActivity.class);
+            startActivity(intent);
         });
     }
 
@@ -56,11 +74,15 @@ public class LoginActivity extends AppCompatActivity {
                     String token = response.body().getAccessToken();
                     sessionManager.saveToken(token);
 
-                    Toast.makeText(LoginActivity.this, "¡Bienvenido!", Toast.LENGTH_SHORT).show();
+                    FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
+                        if (task.isSuccessful()) {
+                            String tokenFCM = task.getResult();
+                            enviarTokenAlServidor(tokenFCM);
+                        }
+                    });
 
-                    Intent intent = new Intent(LoginActivity.this, MainActivity.class);
-                    startActivity(intent);
-                    finish();
+                    irAPantallaPrincipal();
+
                 } else {
                     Toast.makeText(LoginActivity.this, "NIF o contraseña incorrectos", Toast.LENGTH_SHORT).show();
                 }
@@ -68,8 +90,35 @@ public class LoginActivity extends AppCompatActivity {
 
             @Override
             public void onFailure(@NonNull Call<LoginResponse> call, @NonNull Throwable t) {
-                Toast.makeText(LoginActivity.this, "Error de conexión: " + t.getMessage(), Toast.LENGTH_LONG).show();
+                Toast.makeText(LoginActivity.this, "Error: " + t.getMessage(), Toast.LENGTH_LONG).show();
             }
         });
+    }
+
+    private void irAPantallaPrincipal() {
+        Intent intent;
+        if (sessionManager.isAdmin()) {
+            intent = new Intent(LoginActivity.this, AdminActivity.class);
+        } else {
+            intent = new Intent(LoginActivity.this, MainActivity.class);
+        }
+        startActivity(intent);
+        finish();
+    }
+
+    private void enviarTokenAlServidor(String fcmToken) {
+        String jwt = sessionManager.getToken();
+        if (jwt == null) return;
+
+        ApiService apiService = ApiClient.getClient().create(ApiService.class);
+        apiService.updateFcmToken("Bearer " + jwt, new FcmTokenRequest(fcmToken))
+                .enqueue(new Callback<ResponseBody>() {
+                    @Override
+                    public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
+                        Log.d("FCM", "Token guardado");
+                    }
+                    @Override
+                    public void onFailure(Call<ResponseBody> call, Throwable t) {}
+                });
     }
 }

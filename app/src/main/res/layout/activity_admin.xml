@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="vertical">
+
+    <org.osmdroid.views.MapView
+        android:id="@+id/mapAdmin"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="10dp"
+        android:background="#FFFFFF"
+        android:elevation="4dp">
+
+        <Button
+            android:id="@+id/btnFiltrarEmpleado"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Empleado"
+            android:textSize="12sp"
+            app:icon="@android:drawable/ic_menu_myplaces"/>
+
+        <Button
+            android:id="@+id/btnFiltrarFecha"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp"
+            android:text="Fecha"
+            android:textSize="12sp"
+            app:icon="@android:drawable/ic_menu_today"/>
+
+        <ImageButton
+            android:id="@+id/btnLimpiarFiltros"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:src="@android:drawable/ic_menu_revert"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            app:tint="#F44336"/>
+    </LinearLayout>
+
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Registros Recientes"
+        android:textStyle="bold"
+        android:textSize="18sp"
+        android:padding="12dp"
+        android:background="#EEEEEE"/>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerAdmin"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="16dp" />
+    <Button
+        android:id="@+id/btnCerrarSesionAdmin"
+        style="@style/Widget.MaterialComponents.Button.TextButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Cerrar Sesión Administrador"
+        android:textColor="#F44336"
+        android:layout_margin="8dp"
+        app:icon="@android:drawable/ic_lock_power_off"
+        app:iconTint="#F44336" />
+</LinearLayout>
